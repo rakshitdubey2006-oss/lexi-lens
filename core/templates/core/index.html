@@ -1,0 +1,78 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="hero-container">
+
+    <!-- LEFT SIDE: Text -->
+        <!-- LEFT SIDE: Text -->
+    <div class="hero-text">
+
+        <!-- LOGO ADDED HERE -->
+
+
+        <h1 class="hero-title">Reading, <br> <span class="highlight">Reimagined.</span></h1>
+        <p class="hero-subtitle-mask">
+            <span class="reveal-text">Transform dense, inaccessible</span>
+            <span class="reveal-text">textbooks into clear, interactive, and</span>
+            <span class="reveal-text">audio-enhanced content instantly.</span>
+            <span class="reveal-text">Designed for Dyslexia, ADHD, and</span>
+            <span class="reveal-text">Visual Learners.</span>
+        </p>
+        <div class="feature-pills">
+            <span>✨ AI Simplification</span>
+            <span>🎙️ Neural Audio</span>
+            <span>🧠 Active Recall</span>
+        </div>
+    </div>
+
+    <!-- RIGHT SIDE: Upload Card -->
+    <div class="upload-card">
+        <div class="card-header">
+            <h3>Upload Document</h3>
+            <p>Supported: JPG, PNG, Screenshots, PPTX, <strong>PDF</strong></p>
+        </div>
+
+        <form id="uploadForm" action="{% url 'process' %}" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Custom File Input -->
+            <div class="file-drop-area">
+                <span class="fake-btn">Choose Image</span>
+                <span class="file-msg">or drag and drop here</span>
+                <input class="file-input" type="file" name="image" accept="image/*, .pptx, .pdf" required onchange="showFileName(this)">
+            </div>
+
+            <p id="file-name-display" style="text-align: center; color: #6c5ce7; font-weight: bold; margin-top: 10px;"></p>
+
+            <button type="submit" class="btn-hero" onclick="showLoader()">
+                🚀 Transform Text
+            </button>
+        </form>
+
+        <!-- Loading Overlay (Hidden by default) -->
+        <div id="loader" class="loader-overlay" style="display: none;">
+            <div class="spinner"></div>
+            <p>Processing with AI...</p>
+            <small>This may take 10-15 seconds.</small>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function showFileName(input) {
+        if (input.files && input.files[0]) {
+            document.getElementById('file-name-display').innerText = "Selected: " + input.files[0].name;
+            document.querySelector('.file-msg').innerText = "Image Ready!";
+        }
+    }
+
+    function showLoader() {
+        // Only show loader if a file is actually selected
+        const input = document.querySelector('.file-input');
+        if (input.files.length > 0) {
+            document.getElementById('loader').style.display = 'flex';
+        }
+    }
+</script>
+{% endblock %}

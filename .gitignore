@@ -1,0 +1,17 @@
+# Ignore Virtual Environment
+venv/
+.venv/
+env/
+
+# Ignore API Keys (VERY IMPORTANT)
+.env
+
+# Ignore Database (optional, usually good to ignore local db)
+db.sqlite3
+
+# Ignore Compiled Python files
+__pycache__/
+*.pyc
+
+# Ignore Media/Uploads (Don't upload test images)
+media/

@@ -1,0 +1,315 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<!-- IMPORT MERMAID.JS -->
+<script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+        startOnLoad: false,
+        fontFamily: 'OpenDyslexic',
+        theme: 'base',
+        themeVariables: {
+            fontFamily: 'OpenDyslexic',
+            fontSize: '18px',
+            primaryColor: '#e0e7ff',
+            edgeLabelBackground: '#ffffff'
+        }
+    });
+    window.mermaid = mermaid;
+</script>
+
+<!-- DYSLEXIA SIMULATOR STYLES -->
+<style>
+    .scramble { display: inline-block; position: relative; animation: floatText 3s infinite ease-in-out; }
+    @keyframes floatText {
+        0% { transform: translate(0,0) rotate(0deg); }
+        25% { transform: translate(2px,2px) rotate(5deg); }
+        50% { transform: translate(-2px,-2px) rotate(-5deg); }
+        75% { transform: translate(-2px,2px) rotate(2deg); }
+        100% { transform: translate(0,0) rotate(0deg); }
+    }
+</style>
+
+<!-- XP GAMIFICATION BAR -->
+<div class="xp-container">
+    <div class="xp-label">🧠 Brain Power: <span id="xp-text">0 XP</span></div>
+    <div class="xp-bar-bg"><div id="xp-fill" class="xp-bar-fill"></div></div>
+    <div id="streak-msg" class="streak-msg">Reading Streak Active! 🔥</div>
+</div>
+
+<div id="focus-ruler"></div>
+
+<div class="split-container">
+
+    <!-- LEFT PANE -->
+    <div class="split-pane left-pane">
+        <h3>Original Source</h3>
+        <div class="image-wrapper">
+            {% if is_ppt %}
+                <!-- PPT VIEW -->
+                <div style="text-align: center; padding: 40px; color: #555;">
+                    <div style="font-size: 60px;">📊</div>
+                    <h3 style="margin-top:20px; color:#333;">PowerPoint File</h3>
+                    <p style="color:#666;">{{ ppt_name }}</p>
+                </div>
+            {% elif is_pdf %}
+                <!-- NEW PDF VIEW -->
+                <div style="text-align: center; padding: 40px; color: #555;">
+                    <div style="font-size: 60px;">📄</div>
+                    <h3 style="margin-top:20px; color:#333;">PDF Document</h3>
+                    <p style="color:#666;">{{ ppt_name }}</p>
+                </div>
+            {% elif image_url %}
+                <!-- IMAGE VIEW -->
+                <img src="{{ image_url }}" class="source-img" alt="Uploaded Document">
+            {% else %}
+                <p style="color:#999; text-align:center;">Image not found.</p>
+            {% endif %}
+        </div>
+
+        <div class="tricky-bank">
+            <h4>⚡ Tricky Words Bank</h4>
+            <div id="tricky-list"></div>
+            <button class="btn-sm" onclick="clearTricky()" style="margin-top:10px; width:100%;">Clear List</button>
+        </div>
+    </div>
+
+    <!-- RIGHT PANE -->
+    <div class="split-pane right-pane">
+
+        <!-- SUMMARY CARD -->
+        {% if summary_points %}
+        <div class="summary-card">
+            <h4 style="margin-top:0; color:#1565c0;">⚡ Key Takeaways</h4>
+            {{ summary_points|safe }}
+        </div>
+        {% endif %}
+
+        <!-- CONTROLS -->
+        <div class="controls-sticky">
+            <div style="display:flex; gap:10px; align-items: center; flex-wrap: wrap;">
+                <select id="persona-select" class="btn-toggle" onchange="changePersona()" style="border: 1px solid #ccc; cursor:pointer; font-weight:bold;">
+                    <option value="normal" selected>🙂 Normal</option>
+                    <option value="gamer">🎮 Gamer Mode</option>
+                    <option value="genz">😎 Gen-Z Mode</option>
+                    <option value="professor">🎓 Professor</option>
+                </select>
+                <div id="persona-loader" class="spinner-small" style="display:none;"></div>
+
+                <button class="btn-toggle" onclick="toggleRuler()">📏 Ruler</button>
+                <button class="btn-toggle" onclick="setTheme('sepia')">Sepia</button>
+                <button class="btn-toggle" onclick="setTheme('dark')">Dark</button>
+                <button class="btn-toggle" style="border: 1px solid #ff4757; color: #ff4757;" onclick="toggleSimulator()">👁️ Simulate</button>
+            </div>
+
+            <audio controls src="{{ audio_url }}" style="height: 30px; margin-top: 5px;"></audio>
+        </div>
+
+        <!-- READER AREA -->
+        <div id="reader-area" class="reader-card">
+            <p class="instruction-text" style="font-size: 0.6em; color: #888; margin-bottom:10px;">
+                💡 Tip: Click words to define & save them.
+            </p>
+            <div id="content-display">
+                {{ bionic_content|safe }}
+            </div>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="action-bar">
+            <button class="btn-action" style="background: #e17055;" onclick="generateMindMap()">🧠 Visualize</button>
+            <button class="btn-action btn-quiz" onclick="generateQuiz()">📝 Quiz</button>
+            <button class="btn-action btn-chat" onclick="toggleChat()">💬 Chat</button>
+
+            <!-- NEW: DOWNLOAD STUDY PACK FORM -->
+            <form action="{% url 'download_pack' %}" method="POST" style="flex:1;">
+                {% csrf_token %}
+                <!-- Hidden inputs pass data back to server for zipping -->
+                <input type="hidden" name="text_content" value="{{ simplified_text }}">
+                <input type="hidden" name="summary" value="{{ summary_points }}">
+                <input type="hidden" name="audio_filename" value="{{ audio_filename }}">
+                <button type="submit" class="btn-action" style="background: #2d3436; width:100%;">📦 Study Pack</button>
+            </form>
+        </div>
+
+        <!-- HIDDEN SECTIONS -->
+        <div id="mindmap-container" class="interactive-box" style="display:none;">
+            <h3>Concept Map</h3>
+            <div id="mermaid-target" style="background:white; padding:20px; border-radius:8px; overflow-x:auto;"></div>
+        </div>
+
+        <div id="quiz-container" style="display:none;" class="interactive-box">
+            <h3>Active Recall Quiz</h3>
+            <div id="quiz-content">Loading...</div>
+        </div>
+
+        <div id="chat-container" style="display:none;" class="interactive-box">
+            <h3>AI Tutor</h3>
+            <div id="chat-history" class="chat-history"></div>
+            <div class="chat-input-row" style="display:flex; gap:10px;">
+                <input type="text" id="chatInput" placeholder="Ask about the text..." style="flex:1;">
+                <button onclick="startDictation()" class="btn-mic" style="background:#ff4757; color:white; border:none; border-radius:4px; cursor:pointer;">🎤</button>
+                <button onclick="sendChat()" class="btn-sm">Send</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL -->
+<div id="def-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h4 id="def-word" style="color:#6c5ce7;">Word</h4>
+        <p id="def-text">Loading...</p>
+    </div>
+</div>
+
+<script>
+    let contextText = `{{ original|escapejs }}`;
+    const csrfToken = "{{ csrf_token }}";
+
+    // --- GAMIFICATION ---
+    let currentXP = 0;
+    function addXP(amount) {
+        currentXP += amount;
+        if(currentXP > 100) currentXP = 100;
+        document.getElementById('xp-fill').style.width = currentXP + '%';
+        document.getElementById('xp-text').innerText = currentXP + " XP";
+        const streak = document.getElementById('streak-msg');
+        streak.style.opacity = 1;
+        setTimeout(() => streak.style.opacity = 0, 2000);
+    }
+
+    // --- TRICKY WORDS ---
+    function addToTricky(word) {
+        let bank = JSON.parse(localStorage.getItem('trickyWords')) || [];
+        if (!bank.includes(word)) {
+            bank.push(word);
+            localStorage.setItem('trickyWords', JSON.stringify(bank));
+            renderTricky();
+            addXP(5);
+        }
+    }
+    function renderTricky() {
+        let bank = JSON.parse(localStorage.getItem('trickyWords')) || [];
+        const list = document.getElementById('tricky-list');
+        if(bank.length === 0) list.innerHTML = "<small style='color:#999'>No words saved yet.</small>";
+        else list.innerHTML = bank.map(w => `<span class="tricky-tag">${w}</span>`).join('');
+    }
+    function clearTricky() { localStorage.removeItem('trickyWords'); renderTricky(); }
+    renderTricky();
+
+    // --- DYSLEXIA SIMULATOR ---
+    let isSimulating = false;
+    let savedContent = "";
+    function toggleSimulator() {
+        isSimulating = !isSimulating;
+        const contentDiv = document.getElementById('content-display');
+        if (isSimulating) {
+            savedContent = contentDiv.innerHTML;
+            const text = contentDiv.innerText;
+            const scrambledHtml = text.split('').map(char => {
+                if(char === ' ' || char === '\n') return char;
+                const speed = (Math.random() * 2 + 1) + 's';
+                return `<span class="scramble" style="animation-duration:${speed}">${char}</span>`;
+            }).join('');
+            contentDiv.innerHTML = scrambledHtml;
+            contentDiv.style.fontFamily = 'Times New Roman, serif';
+        } else {
+            contentDiv.innerHTML = savedContent;
+            contentDiv.style.fontFamily = '';
+        }
+    }
+
+    // --- MIND MAP ---
+    async function generateMindMap() {
+        addXP(20);
+        const container = document.getElementById('mindmap-container');
+        container.style.display = 'block';
+        document.getElementById('mermaid-target').innerHTML = "Generating Diagram... (AI is thinking)";
+        const formData = new FormData();
+        formData.append('context', contextText); formData.append('csrfmiddlewaretoken', csrfToken);
+        try {
+            const response = await fetch('/api/mindmap/', { method: 'POST', body: formData });
+            const data = await response.json();
+            const target = document.getElementById('mermaid-target');
+            target.innerHTML = data.code;
+            target.removeAttribute('data-processed');
+            await window.mermaid.run({ nodes: [target] });
+        } catch (e) { console.error(e); }
+    }
+
+    // --- PERSONA REWRITE ---
+    function changePersona() {
+        const persona = document.getElementById('persona-select').value;
+        if(persona === 'normal') return;
+        addXP(10);
+        const loader = document.getElementById('persona-loader');
+        loader.style.display = 'inline-block';
+        document.getElementById('content-display').style.opacity = '0.5';
+        const formData = new FormData();
+        formData.append('context', contextText); formData.append('persona', persona); formData.append('csrfmiddlewaretoken', csrfToken);
+        fetch('/api/rewrite/', { method: 'POST', body: formData })
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('content-display').innerHTML = data.bionic_html;
+            contextText = data.new_text;
+            loader.style.display = 'none';
+            document.getElementById('content-display').style.opacity = '1';
+        });
+    }
+
+    // --- VOICE ---
+    function startDictation() {
+        if (window.hasOwnProperty('webkitSpeechRecognition')) {
+            const recognition = new webkitSpeechRecognition();
+            recognition.continuous = false; recognition.interimResults = false; recognition.lang = "en-US";
+            const inputField = document.getElementById('chatInput');
+            inputField.placeholder = "Listening...";
+            recognition.start();
+            recognition.onresult = function(e) { inputField.value = e.results[0][0].transcript; recognition.stop(); inputField.placeholder = "Ask..."; };
+        } else { alert("Use Chrome."); }
+    }
+
+    // --- HELPERS ---
+    let rulerActive = false;
+    function toggleRuler() {
+        rulerActive = !rulerActive;
+        document.getElementById('focus-ruler').style.display = rulerActive ? 'block' : 'none';
+    }
+    document.addEventListener('mousemove', function(e) {
+        if (rulerActive) document.getElementById('focus-ruler').style.top = (e.clientY - 30) + 'px';
+    });
+    function setTheme(mode) { document.getElementById('reader-area').className = 'reader-card ' + mode; }
+    function defineWord(word) {
+        addToTricky(word);
+        document.getElementById('def-modal').style.display = 'block';
+        document.getElementById('def-word').innerText = word;
+        document.getElementById('def-text').innerText = "Thinking...";
+        const formData = new FormData();
+        formData.append('word', word); formData.append('context', contextText); formData.append('csrfmiddlewaretoken', csrfToken);
+        fetch('/api/define/', { method: 'POST', body: formData }).then(r=>r.json()).then(d=>document.getElementById('def-text').innerText=d.definition);
+    }
+    function closeModal() { document.getElementById('def-modal').style.display = 'none'; }
+    window.onclick = function(e) { if(e.target == document.getElementById('def-modal')) closeModal(); }
+    function toggleChat() { const box = document.getElementById('chat-container'); box.style.display = box.style.display === 'none' ? 'block' : 'none'; }
+    function generateQuiz() {
+        addXP(15); document.getElementById('quiz-container').style.display='block'; document.getElementById('quiz-content').innerText="Generating...";
+        const formData = new FormData(); formData.append('context', contextText); formData.append('csrfmiddlewaretoken', csrfToken);
+        fetch('/api/quiz/', { method: 'POST', body: formData }).then(r=>r.json()).then(d=>{
+            let qArr = JSON.parse(d.quiz).questions || JSON.parse(d.quiz);
+            let h = ''; qArr.forEach((q,i)=>{ h+=`<div class="quiz-q"><p>Q${i+1}: ${q.question}</p>${q.options.map((o,j)=>`<button class="quiz-opt" onclick="checkAns(this,${j},${q.answer})">${o}</button>`).join('')}</div>`; });
+            document.getElementById('quiz-content').innerHTML = h;
+        });
+    }
+    function checkAns(b,s,c) { if(s===c) { b.style.background='#d4edda'; addXP(10); } else b.style.background='#f8d7da'; }
+    function sendChat() {
+        const i=document.getElementById('chatInput'); const q=i.value; if(!q)return;
+        const h=document.getElementById('chat-history'); h.innerHTML+=`<p class="msg-user">You: ${q}</p>`;
+        const fd=new FormData(); fd.append('question',q); fd.append('context',contextText); fd.append('csrfmiddlewaretoken',csrfToken);
+        fetch('/api/chat/',{method:'POST',body:fd}).then(r=>r.json()).then(d=>{ h.innerHTML+=`<p class="msg-ai">AI: ${d.answer}</p>`; h.scrollTop=h.scrollHeight; });
+        i.value='';
+    }
+</script>
+{% endblock %}

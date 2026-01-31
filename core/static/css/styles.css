@@ -1,0 +1,459 @@
+/* --- FONTS --- */
+@font-face {
+    font-family: 'OpenDyslexic';
+    src: url('../fonts/OpenDyslexic-Regular.otf');
+}
+
+/* --- GLOBAL RESET --- */
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'OpenDyslexic', 'Comic Sans MS', 'Verdana', sans-serif;
+    background-color: #f4f7f6;
+    margin: 0;
+    padding: 0;
+    /* FIX: Allow scrolling */
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 50px; /* Space at bottom */
+}
+
+/* --- HEADER --- */
+nav {
+    background: white;
+    padding: 10px 40px; /* Reduced padding */
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+h1 { margin: 0; font-size: 24px; color: #2c3e50; }
+h1 span {
+    font-size: 12px;
+    background: #e0e7ff;
+    color: #4c6ef5;
+    padding: 4px 8px;
+    border-radius: 20px;
+    vertical-align: middle;
+    margin-left: 10px;
+}
+
+/* --- XP GAMIFICATION BAR --- */
+.xp-container {
+    background: #2d3436;
+    color: white;
+    padding: 10px 20px;
+    margin: 20px auto; /* Center it */
+    width: 95%; /* Make it fit nicely */
+    max-width: 1400px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+.xp-bar-bg { flex: 1; height: 10px; background: #636e72; border-radius: 5px; overflow: hidden; }
+.xp-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fdcb6e, #fab1a0); transition: width 0.5s ease-out; }
+.streak-msg { color: #fdcb6e; font-weight: bold; opacity: 0; transition: opacity 0.5s; }
+
+/* --- SPLIT VIEW LAYOUT --- */
+.split-container {
+    display: grid;
+    grid-template-columns: 1fr 1.8fr; /* Right side is wider */
+    gap: 30px;
+    width: 95%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* LEFT PANE (IMAGE & TRICKY WORDS) */
+.left-pane {
+    /* FIX: Make this Sticky so it stays visible while reading */
+    position: sticky;
+    top: 80px; /* Below Nav */
+    height: 85vh; /* Fits on screen */
+
+    background: #e9ecef;
+    border-radius: 16px;
+    border: 2px solid #dee2e6;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto; /* Scroll inside if tricky words list gets long */
+}
+
+.left-pane h3 { padding: 15px; margin: 0; background: #fff; border-bottom: 1px solid #ddd; font-size: 18px; }
+
+.image-wrapper {
+    flex-shrink: 0; /* Don't shrink image area too much */
+    min-height: 300px;
+    background-color: #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.source-img { max-width: 100%; height: auto; display: block; }
+
+/* RIGHT PANE (READER) */
+.right-pane {
+    /* Let this grow naturally with content */
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 20px;
+}
+
+/* CONTROLS BAR */
+.controls-sticky {
+    padding: 15px 25px;
+    background: #fff;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-radius: 16px 16px 0 0;
+}
+
+.btn-toggle {
+    background: #f1f3f5; border: none; padding: 8px 16px; border-radius: 20px;
+    font-family: inherit; font-size: 14px; cursor: pointer; margin-right: 5px; transition: all 0.2s;
+}
+.btn-toggle:hover { background: #e9ecef; transform: translateY(-1px); }
+
+.summary-card {
+    background: #e3f2fd; padding: 20px; margin: 20px; border-radius: 12px; border-left: 6px solid #2196f3;
+}
+
+/* --- THE READER CARD --- */
+.reader-card {
+    padding: 0 40px 40px 40px;
+    font-size: 24px; /* Reduced slightly from 26px to fit better */
+    line-height: 2.2;
+    color: #2d3436;
+}
+
+b { font-weight: 900; color: #000; }
+
+.interactive-word { cursor: pointer; padding: 2px 0; border-radius: 4px; transition: background 0.1s; }
+.interactive-word:hover { background-color: #ffeaa7; color: #000; }
+
+/* SYLLABLE COLORS */
+.syl-even { color: #2d3436; }
+.syl-odd { color: #0984e3; }
+
+/* --- ACTION BAR (BOTTOM) --- */
+.action-bar { padding: 20px; background: white; border-top: 1px solid #eee; display: flex; gap: 15px; }
+.btn-action { flex: 1; padding: 15px; border: none; border-radius: 12px; font-weight: bold; font-size: 18px; cursor: pointer; color: white; }
+.btn-quiz { background: #6c5ce7; }
+.btn-chat { background: #00b894; }
+
+/* --- QUIZ & CHAT --- */
+.interactive-box { padding: 20px; background: #f8f9fa; margin: 20px; border-radius: 8px; border: 1px solid #ddd; }
+.quiz-q { margin-bottom: 20px; background: white; padding: 20px; border-radius: 8px; border: 1px solid #ddd; }
+.quiz-opt { width: 100%; padding: 12px; margin: 8px 0; border: 2px solid #eee; border-radius: 8px; background: white; text-align: left; font-size: 18px; cursor: pointer; }
+.quiz-opt:hover { border-color: #6c5ce7; }
+
+/* CHAT MESSAGES */
+.chat-history { max-height: 300px; overflow-y: auto; background: white; padding: 15px; border: 1px solid #eee; border-radius: 8px; margin-bottom: 15px; }
+.msg-user { background: #e3f2fd; padding: 10px; border-radius: 10px 10px 0 10px; margin: 5px 0; text-align: right; }
+.msg-ai { background: #f1f3f4; padding: 10px; border-radius: 10px 10px 10px 0; margin: 5px 0; }
+.chat-input-row { display: flex; gap: 10px; }
+#chatInput { flex: 1; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; }
+.btn-mic { background: #ff4757; color: white; border: none; padding: 0 15px; border-radius: 6px; font-size: 20px; cursor: pointer; }
+
+/* TRICKY BANK */
+.tricky-bank { padding: 15px; border-top: 2px solid #dee2e6; background: #fff; flex: 1; overflow-y: auto;}
+.tricky-tag { display: inline-block; background: #ffeaa7; padding: 5px 10px; border-radius: 15px; margin: 5px; font-size: 14px; border: 1px solid #fdcb6e; }
+
+/* THEMES */
+.sepia { background-color: #fcf0e1 !important; color: #5b4636 !important; }
+.sepia b { color: #3d2b1f; }
+.sepia .syl-odd { color: #d35400; }
+
+.dark { background-color: #2d2d2d !important; color: #e0e0e0 !important; }
+.dark b { color: #fff; }
+.dark .syl-odd { color: #74b9ff; }
+
+/* FOCUS RULER */
+#focus-ruler {
+    position: fixed; left: 0; width: 100%; height: 60px;
+    background: transparent;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.75); /* Dims rest of screen */
+    z-index: 9999; pointer-events: none; display: none;
+    border-top: 2px solid rgba(255, 255, 255, 0.3); border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+/* MODAL */
+.modal { display: none; position: fixed; z-index: 200; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); }
+.modal-content { background-color: #fefefe; margin: 10% auto; padding: 30px; border: 1px solid #888; width: 400px; border-radius: 15px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+.close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+/* --- HERO SECTION LAYOUT --- */
+.hero-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 80px;
+    min-height: 80vh;
+    padding: 0 50px;
+    background: radial-gradient(circle at top right, #e0e7ff, transparent 40%),
+                radial-gradient(circle at bottom left, #ffeaa7, transparent 40%);
+}
+
+/* LEFT SIDE TEXT */
+.hero-text {
+    flex: 1;
+    max-width: 600px;
+}
+
+.hero-title {
+    font-size: 60px; /* Big Impact */
+    line-height: 1.1;
+    margin-bottom: 20px;
+    color: #2d3436;
+}
+
+.highlight {
+    color: #6c5ce7;
+    background: linear-gradient(120deg, #a29bfe 0%, #6c5ce7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+    font-size: 20px;
+    color: #636e72;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.feature-pills {
+    display: flex;
+    gap: 15px;
+}
+
+.feature-pills span {
+    background: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    font-size: 14px;
+    color: #2d3436;
+    border: 1px solid #eee;
+}
+
+/* RIGHT SIDE UPLOAD CARD */
+.upload-card {
+    flex: 0 0 400px; /* Fixed width */
+    background: white;
+    padding: 40px;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+    position: relative;
+    overflow: hidden; /* Keep loader inside */
+}
+
+.card-header h3 { margin: 0; font-size: 24px; color: #2d3436; }
+.card-header p { margin: 5px 0 20px 0; color: #b2bec3; font-size: 14px; }
+
+/* CUSTOM FILE INPUT (The Magic Part) */
+.file-drop-area {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 40px;
+    border: 2px dashed #dfe6e9;
+    border-radius: 12px;
+    transition: 0.2s;
+    background: #fdfdfd;
+}
+
+.file-drop-area:hover {
+    background-color: #f8f9fa;
+    border-color: #6c5ce7;
+}
+
+.fake-btn {
+    background-color: #e0e7ff;
+    color: #6c5ce7;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 10px;
+    pointer-events: none;
+}
+
+.file-msg {
+    font-size: 14px;
+    color: #b2bec3;
+    pointer-events: none;
+}
+
+.file-input {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 100%;
+    opacity: 0; /* Hide the ugly default input */
+    cursor: pointer;
+}
+
+/* HERO BUTTON */
+.btn-hero {
+    width: 100%;
+    margin-top: 20px;
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    color: white;
+    border: none;
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(108, 92, 231, 0.3);
+    transition: transform 0.2s;
+}
+
+.btn-hero:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px rgba(108, 92, 231, 0.4);
+}
+
+/* LOADING OVERLAY */
+.loader-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255,255,255,0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid #f3f3f3;
+    border-top: 5px solid #6c5ce7;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 15px;
+}
+
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 900px) {
+    .hero-container { flex-direction: column; text-align: center; gap: 40px; padding: 20px; }
+    .hero-text { margin-top: 20px; }
+    .feature-pills { justify-content: center; }
+}
+/* --- TEXT REVEAL MASK ANIMATION --- */
+
+.hero-subtitle-mask {
+    margin-bottom: 30px;
+    font-size: 20px;
+    color: #636e72;
+    line-height: 1.6;
+    font-family: 'OpenDyslexic', sans-serif; /* Ensure font matches */
+}
+
+.reveal-text {
+    overflow: hidden; /* This is the mask */
+    position: relative;
+    display: block; /* Ensures each line is separate */
+}
+
+.reveal-text::after {
+    /* Optional: Adds the text content to a pseudo-element for animation,
+       but for simple CSS animation, we animate the text itself. */
+    content: '';
+}
+
+/* The Animation Logic */
+.reveal-text {
+    animation: revealUp 1s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+    transform: translateY(100%); /* Start hidden below */
+    opacity: 0;
+}
+
+@keyframes revealUp {
+    0% {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Stagger the delay for each line so they flow like a wave */
+.reveal-text:nth-child(1) { animation-delay: 0.1s; }
+.reveal-text:nth-child(2) { animation-delay: 0.2s; }
+.reveal-text:nth-child(3) { animation-delay: 0.3s; }
+.reveal-text:nth-child(4) { animation-delay: 0.4s; }
+.reveal-text:nth-child(5) { animation-delay: 0.5s; }
+/* --- MERMAID DIAGRAM FONT FIX --- */
+.mermaid text,
+.mermaid span,
+.mermaid tspan,
+.nodeLabel {
+    font-family: 'OpenDyslexic', sans-serif !important;
+    font-weight: bold !important;
+}
+
+/* Optional: Make the lines smoother */
+.mermaid .edgePath .path {
+    stroke-width: 2px !important;
+}
+/* --- HERO LOGO --- */
+.hero-logo {
+    width: 150px; /* Adjust size as needed */
+    margin-bottom: 20px;
+    display: block;
+
+    /* Cool trick: Makes white background transparent on light backgrounds */
+    mix-blend-mode: multiply;
+
+    /* Optional: If the blend mode makes it too dark, remove the line above
+       and use this "Badge" style instead: */
+    /*
+    border-radius: 20px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    */
+}
+/* DYSLEXIA SIMULATOR */
+.dyslexia-sim span {
+    display: inline-block;
+    position: relative;
+    transition: all 0.2s;
+}
+
+/* Keyframes to move letters slightly */
+@keyframes floatText {
+    0% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+    25% { transform: translate(1px,1px) rotate(2deg); opacity: 0.8; }
+    50% { transform: translate(-1px,-1px) rotate(-2deg); opacity: 0.9; }
+    75% { transform: translate(-1px,1px) rotate(1deg); opacity: 0.8; }
+    100% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+}
+
+.scramble {
+    animation: floatText 2s infinite ease-in-out;
+}
